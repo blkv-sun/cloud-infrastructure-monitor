@@ -24,7 +24,146 @@ const serverSearch = document.getElementById("serverSearch");
 const statusFilter = document.getElementById("statusFilter");
 const noResults = document.getElementById("noResults");
 
-// Determine server status
+// ==========================================
+// ALERT NOTIFICATION SYSTEM
+// ==========================================
+
+// Create notification container
+const alertContainer = document.createElement("div");
+alertContainer.id = "alertContainer";
+document.body.appendChild(alertContainer);
+
+// Add notification styles
+const alertStyles = document.createElement("style");
+
+alertStyles.textContent = `
+    #alertContainer {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: min(340px, calc(100vw - 40px));
+    }
+
+    .cloud-alert {
+        background: #172438;
+        border: 1px solid #263449;
+        border-left: 4px solid #f5a623;
+        border-radius: 10px;
+        padding: 15px;
+        color: #ffffff;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        animation: alertSlideIn 0.3s ease;
+        font-family: inherit;
+    }
+
+    .cloud-alert.recovery {
+        border-left-color: #32d69a;
+    }
+
+    .cloud-alert strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+    }
+
+    .cloud-alert p {
+        color: #aab8ca;
+        font-size: 12px;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    @keyframes alertSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+`;
+
+document.head.appendChild(alertStyles);
+
+// Show notification
+function showAlert(title, message, type = "warning") {
+    const notification = document.createElement("div");
+
+    notification.className =
+        type === "recovery"
+            ? "cloud-alert recovery"
+            : "cloud-alert";
+
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+
+    const description = document.createElement("p");
+    description.textContent = message;
+
+    notification.appendChild(heading);
+    notification.appendChild(description);
+
+    alertContainer.appendChild(notification);
+
+    // Automatically remove after 5 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 5000);
+}
+
+// Remember each server's previous status
+const previousStatuses = {};
+
+servers.forEach(server => {
+    previousStatuses[server.name] = "Healthy";
+});
+
+// Check whether a server's status has changed
+function checkServerAlerts() {
+    servers.forEach(server => {
+        const currentStatus = getServerStatus(server);
+        const previousStatus = previousStatuses[server.name];
+
+        if (currentStatus === "Warning" && previousStatus === "Healthy") {
+            const problems = [];
+
+            if (server.cpu > 80) {
+                problems.push(`CPU usage: ${server.cpu}%`);
+            }
+
+            if (server.memory > 85) {
+                problems.push(`Memory usage: ${server.memory}%`);
+            }
+
+            showAlert(
+                "⚠ Server Warning",
+                `${server.name} (${server.region}) — ${problems.join(", ")}`,
+                "warning"
+            );
+        }
+
+        if (currentStatus === "Healthy" && previousStatus === "Warning") {
+            showAlert(
+                "✓ Server Recovered",
+                `${server.name} (${server.region}) is back to Healthy status.`,
+                "recovery"
+            );
+        }
+
+        previousStatuses[server.name] = currentStatus;
+    });
+}
+
+// ==========================================
+// SERVER STATUS
+// ==========================================
+
 function getServerStatus(server) {
     return server.cpu > 80 || server.memory > 85
         ? "Warning"
@@ -89,13 +228,15 @@ function updateStatistics() {
     serverCount.textContent = String(servers.length).padStart(2, "0");
 }
 
-// Initial chart history
+// ==========================================
+// PERFORMANCE CHART
+// ==========================================
+
 const labels = ["-15s", "-12s", "-9s", "-6s", "-3s", "Now"];
 
 const cpuHistory = [38, 42, 39, 45, 41, 43];
 const memoryHistory = [59, 61, 60, 63, 62, 64];
 
-// Create performance chart
 const chartContext = document
     .getElementById("resourceChart")
     .getContext("2d");
@@ -158,11 +299,13 @@ const resourceChart = new Chart(chartContext, {
 serverSearch.addEventListener("input", renderServers);
 statusFilter.addEventListener("change", renderServers);
 
-// Generate simulated metric updates
+// ==========================================
+// SIMULATED METRIC UPDATES
+// ==========================================
+
 function updateMetrics() {
     servers.forEach(server => {
 
-        // Randomly adjust CPU between -5 and +5
         server.cpu = Math.max(
             5,
             Math.min(
@@ -171,7 +314,6 @@ function updateMetrics() {
             )
         );
 
-        // Randomly adjust memory between -3 and +3
         server.memory = Math.max(
             10,
             Math.min(
@@ -181,15 +323,15 @@ function updateMetrics() {
         );
     });
 
-    // Refresh statistics and server table
+    // Check for new warnings and recoveries
+    checkServerAlerts();
+
     updateStatistics();
     renderServers();
 
-    // Calculate average metrics
     const averageCPU = calculateAverage("cpu");
     const averageMemory = calculateAverage("memory");
 
-    // Keep a rolling six-point chart history
     resourceChart.data.labels.push("Now");
     resourceChart.data.labels.shift();
 
@@ -199,15 +341,16 @@ function updateMetrics() {
     resourceChart.data.datasets[1].data.push(averageMemory);
     resourceChart.data.datasets[1].data.shift();
 
-    // Redraw chart
     resourceChart.update();
 }
 
-// Initial dashboard rendering
+// ==========================================
+// INITIAL DASHBOARD
+// ==========================================
+
 updateStatistics();
 renderServers();
 
-// Update every 3 seconds
 setInterval(updateMetrics, 3000);
 
 console.log("CloudPulse monitoring dashboard initialized.");

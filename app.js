@@ -5,14 +5,14 @@
 
 // Simulated server data
 const servers = [
-    { name: "web-server-01", region: "Mumbai", cpu: 32, memory: 58 },
-    { name: "web-server-02", region: "Singapore", cpu: 45, memory: 62 },
-    { name: "api-server-01", region: "Mumbai", cpu: 68, memory: 75 },
-    { name: "api-server-02", region: "Frankfurt", cpu: 29, memory: 49 },
-    { name: "database-01", region: "Singapore", cpu: 52, memory: 71 },
-    { name: "database-02", region: "Frankfurt", cpu: 38, memory: 55 },
-    { name: "cache-server-01", region: "Mumbai", cpu: 21, memory: 40 },
-    { name: "backup-server-01", region: "Singapore", cpu: 74, memory: 83 }
+    { name: "web-server-01", region: "Mumbai", cpu: 32, memory: 58, uptime: 99.98 },
+    { name: "web-server-02", region: "Singapore", cpu: 45, memory: 62, uptime: 99.95 },
+    { name: "api-server-01", region: "Mumbai", cpu: 68, memory: 75, uptime: 99.82 },
+    { name: "api-server-02", region: "Frankfurt", cpu: 29, memory: 49, uptime: 99.99 },
+    { name: "database-01", region: "Singapore", cpu: 52, memory: 71, uptime: 99.91 },
+    { name: "database-02", region: "Frankfurt", cpu: 38, memory: 55, uptime: 99.97 },
+    { name: "cache-server-01", region: "Mumbai", cpu: 21, memory: 40, uptime: 99.99 },
+    { name: "backup-server-01", region: "Singapore", cpu: 74, memory: 83, uptime: 99.75 }
 ];
 
 // ==========================================
@@ -361,6 +361,9 @@ function renderServers() {
         const memoryCell = document.createElement("td");
         memoryCell.textContent = server.memory + "%";
 
+        const uptimeCell = document.createElement("td");
+        uptimeCell.textContent = server.uptime.toFixed(2) + "%";
+
         const statusCell = document.createElement("td");
         const statusLabel = document.createElement("span");
 
@@ -378,6 +381,7 @@ function renderServers() {
             regionCell,
             cpuCell,
             memoryCell,
+            uptimeCell,
             statusCell
         );
 

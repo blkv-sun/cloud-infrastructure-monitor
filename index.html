@@ -6,12 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="CloudPulse infrastructure monitoring dashboard">
     <title>CloudPulse | Infrastructure Monitor</title>
+
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
+
         <div class="brand">
             <span class="brand-icon">☁</span>
             <span>CloudPulse</span>
@@ -35,23 +39,31 @@
                 </div>
             </div>
         </div>
+
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="main-content" id="overview">
 
+        <!-- HEADER -->
         <header class="topbar">
+
             <div>
                 <p class="eyebrow">INFRASTRUCTURE / MONITORING</p>
                 <h1>Cloud Overview</h1>
-                <p class="subtitle">Monitor your infrastructure performance.</p>
+                <p class="subtitle">
+                    Monitor your infrastructure performance.
+                </p>
             </div>
 
             <div class="header-status">
                 <span class="live-dot"></span>
                 Systems Operational
             </div>
+
         </header>
 
+        <!-- STATISTICS -->
         <section class="stats-grid">
 
             <article class="stat-card">
@@ -80,21 +92,26 @@
 
         </section>
 
+        <!-- ANALYTICS AND HEALTH -->
         <section class="content-grid" id="analytics">
 
             <article class="panel chart-panel">
+
                 <div class="panel-heading">
                     <div>
                         <h3>Resource Utilization</h3>
                         <p>CPU and memory performance</p>
                     </div>
+
                     <span class="tag">DEMO DATA</span>
                 </div>
 
                 <canvas id="resourceChart"></canvas>
+
             </article>
 
             <article class="panel">
+
                 <div class="panel-heading">
                     <div>
                         <h3>Infrastructure Health</h3>
@@ -121,18 +138,22 @@
                     <span>Storage status</span>
                     <strong class="healthy">Healthy</strong>
                 </div>
+
             </article>
 
         </section>
 
+        <!-- SERVER INSTANCES -->
         <section class="panel server-panel" id="servers">
 
             <div class="panel-heading server-heading">
+
                 <div>
                     <h3>Server Instances</h3>
                     <p>Infrastructure inventory</p>
                 </div>
 
+                <!-- SERVER SEARCH -->
                 <input
                     type="text"
                     id="serverSearch"
@@ -140,11 +161,25 @@
                     aria-label="Search servers by name or region"
                 >
 
+                <!-- SERVER STATUS FILTER -->
+                <select
+                    id="statusFilter"
+                    aria-label="Filter servers by status"
+                >
+                    <option value="All">All Status</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Warning">Warning</option>
+                </select>
+
                 <span class="tag">8 INSTANCES</span>
+
             </div>
 
+            <!-- SERVER TABLE -->
             <div class="table-wrapper">
+
                 <table>
+
                     <thead>
                         <tr>
                             <th>SERVER</th>
@@ -156,14 +191,18 @@
                     </thead>
 
                     <tbody id="serverTable"></tbody>
+
                 </table>
+
                 <p id="noResults" class="no-results" hidden>
                     No matching servers found.
                 </p>
+
             </div>
 
         </section>
 
+        <!-- FOOTER -->
         <footer>
             <span>CloudPulse Infrastructure Monitor</span>
             <span>Educational demo · Simulated metrics</span>
@@ -171,6 +210,8 @@
 
     </main>
 
+    <!-- JAVASCRIPT -->
     <script src="app.js"></script>
+
 </body>
 </html>

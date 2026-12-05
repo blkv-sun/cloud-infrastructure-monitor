@@ -454,3 +454,24 @@ footer {
     text-align: center;
     font-size: 14px;
 }
+/* SERVER STATUS FILTER */
+
+#statusFilter {
+    padding: 10px 14px;
+    background: #172438;
+    border: 1px solid #263449;
+    border-radius: 8px;
+    color: #ffffff;
+    outline: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#statusFilter:focus {
+    border-color: #5798f5;
+}
+
+#statusFilter option {
+    background: #172438;
+    color: #ffffff;
+}

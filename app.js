@@ -21,7 +21,15 @@ const memoryValue = document.getElementById("memoryValue");
 const serverCount = document.getElementById("serverCount");
 const serverTable = document.getElementById("serverTable");
 const serverSearch = document.getElementById("serverSearch");
+const statusFilter = document.getElementById("statusFilter");
 const noResults = document.getElementById("noResults");
+
+// Determine server status
+function getServerStatus(server) {
+    return server.cpu > 80 || server.memory > 85
+        ? "Warning"
+        : "Healthy";
+}
 
 // Calculate average utilization
 function calculateAverage(key) {
@@ -35,19 +43,24 @@ function calculateAverage(key) {
 // Display server information
 function renderServers() {
     const searchTerm = serverSearch.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
 
-    const filteredServers = servers.filter(server =>
-        server.name.toLowerCase().includes(searchTerm) ||
-        server.region.toLowerCase().includes(searchTerm)
-    );
+    const filteredServers = servers.filter(server => {
+        const matchesSearch =
+            server.name.toLowerCase().includes(searchTerm) ||
+            server.region.toLowerCase().includes(searchTerm);
+
+        const matchesStatus =
+            selectedStatus === "All" ||
+            getServerStatus(server) === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
 
     serverTable.innerHTML = "";
 
     filteredServers.forEach(server => {
-        const status =
-            server.cpu > 80 || server.memory > 85
-                ? "Warning"
-                : "Healthy";
+        const status = getServerStatus(server);
 
         const row = document.createElement("tr");
 
@@ -141,8 +154,9 @@ const resourceChart = new Chart(chartContext, {
     }
 });
 
-// Listen for search input
+// Listen for search and filter changes
 serverSearch.addEventListener("input", renderServers);
+statusFilter.addEventListener("change", renderServers);
 
 // Generate simulated metric updates
 function updateMetrics() {

@@ -24,16 +24,19 @@ const serverSearch = document.getElementById("serverSearch");
 const statusFilter = document.getElementById("statusFilter");
 const noResults = document.getElementById("noResults");
 
+const alertHistoryTable = document.getElementById("alertHistoryTable");
+const alertCount = document.getElementById("alertCount");
+const emptyAlertHistory = document.getElementById("emptyAlertHistory");
+const clearAlertsButton = document.getElementById("clearAlerts");
+
 // ==========================================
 // ALERT NOTIFICATION SYSTEM
 // ==========================================
 
-// Create notification container
 const alertContainer = document.createElement("div");
 alertContainer.id = "alertContainer";
 document.body.appendChild(alertContainer);
 
-// Add notification styles
 const alertStyles = document.createElement("style");
 
 alertStyles.textContent = `
@@ -91,6 +94,76 @@ alertStyles.textContent = `
 
 document.head.appendChild(alertStyles);
 
+// ==========================================
+// ALERT HISTORY
+// ==========================================
+
+let alertHistory = [];
+
+function recordAlert(type, serverName, details) {
+    const timestamp = new Date();
+
+    alertHistory.unshift({
+        type,
+        serverName,
+        details,
+        timestamp: timestamp.toLocaleTimeString()
+    });
+
+    // Keep the most recent 50 events
+    alertHistory = alertHistory.slice(0, 50);
+
+    renderAlertHistory();
+}
+
+function renderAlertHistory() {
+    alertHistoryTable.innerHTML = "";
+
+    alertCount.textContent = `${alertHistory.length} EVENTS`;
+
+    emptyAlertHistory.hidden = alertHistory.length !== 0;
+
+    alertHistory.forEach(alert => {
+        const row = document.createElement("tr");
+
+        const eventCell = document.createElement("td");
+        const eventLabel = document.createElement("span");
+
+        eventLabel.className =
+            alert.type === "Warning"
+                ? "status warning"
+                : "status healthy";
+
+        eventLabel.textContent = alert.type;
+
+        eventCell.appendChild(eventLabel);
+
+        const serverCell = document.createElement("td");
+        serverCell.textContent = alert.serverName;
+
+        const detailsCell = document.createElement("td");
+        detailsCell.textContent = alert.details;
+
+        const timeCell = document.createElement("td");
+        timeCell.textContent = alert.timestamp;
+
+        row.append(
+            eventCell,
+            serverCell,
+            detailsCell,
+            timeCell
+        );
+
+        alertHistoryTable.appendChild(row);
+    });
+}
+
+// Clear history
+clearAlertsButton.addEventListener("click", () => {
+    alertHistory = [];
+    renderAlertHistory();
+});
+
 // Show notification
 function showAlert(title, message, type = "warning") {
     const notification = document.createElement("div");
@@ -111,20 +184,29 @@ function showAlert(title, message, type = "warning") {
 
     alertContainer.appendChild(notification);
 
-    // Automatically remove after 5 seconds
     setTimeout(() => {
         notification.remove();
     }, 5000);
 }
 
-// Remember each server's previous status
+// ==========================================
+// SERVER STATUS
+// ==========================================
+
+function getServerStatus(server) {
+    return server.cpu > 80 || server.memory > 85
+        ? "Warning"
+        : "Healthy";
+}
+
+// Remember previous server statuses
 const previousStatuses = {};
 
 servers.forEach(server => {
     previousStatuses[server.name] = "Healthy";
 });
 
-// Check whether a server's status has changed
+// Check server status changes
 function checkServerAlerts() {
     servers.forEach(server => {
         const currentStatus = getServerStatus(server);
@@ -141,19 +223,27 @@ function checkServerAlerts() {
                 problems.push(`Memory usage: ${server.memory}%`);
             }
 
+            const details = problems.join(", ");
+
             showAlert(
                 "⚠ Server Warning",
-                `${server.name} (${server.region}) — ${problems.join(", ")}`,
+                `${server.name} (${server.region}) — ${details}`,
                 "warning"
             );
+
+            recordAlert("Warning", server.name, details);
         }
 
         if (currentStatus === "Healthy" && previousStatus === "Warning") {
+            const details = "Server returned to Healthy status";
+
             showAlert(
                 "✓ Server Recovered",
                 `${server.name} (${server.region}) is back to Healthy status.`,
                 "recovery"
             );
+
+            recordAlert("Recovery", server.name, details);
         }
 
         previousStatuses[server.name] = currentStatus;
@@ -161,16 +251,9 @@ function checkServerAlerts() {
 }
 
 // ==========================================
-// SERVER STATUS
+// SERVER TABLE
 // ==========================================
 
-function getServerStatus(server) {
-    return server.cpu > 80 || server.memory > 85
-        ? "Warning"
-        : "Healthy";
-}
-
-// Calculate average utilization
 function calculateAverage(key) {
     const total = servers.reduce(
         (sum, server) => sum + server[key], 0
@@ -179,7 +262,6 @@ function calculateAverage(key) {
     return Math.round(total / servers.length);
 }
 
-// Display server information
 function renderServers() {
     const searchTerm = serverSearch.value.trim().toLowerCase();
     const selectedStatus = statusFilter.value;
@@ -221,7 +303,10 @@ function renderServers() {
     noResults.hidden = filteredServers.length !== 0;
 }
 
-// Update dashboard statistics
+// ==========================================
+// DASHBOARD STATISTICS
+// ==========================================
+
 function updateStatistics() {
     cpuValue.textContent = calculateAverage("cpu") + "%";
     memoryValue.textContent = calculateAverage("memory") + "%";
@@ -295,7 +380,7 @@ const resourceChart = new Chart(chartContext, {
     }
 });
 
-// Listen for search and filter changes
+// Search and filter listeners
 serverSearch.addEventListener("input", renderServers);
 statusFilter.addEventListener("change", renderServers);
 
@@ -323,7 +408,6 @@ function updateMetrics() {
         );
     });
 
-    // Check for new warnings and recoveries
     checkServerAlerts();
 
     updateStatistics();
@@ -350,6 +434,7 @@ function updateMetrics() {
 
 updateStatistics();
 renderServers();
+renderAlertHistory();
 
 setInterval(updateMetrics, 3000);
 

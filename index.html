@@ -153,7 +153,6 @@
                     <p>Infrastructure inventory</p>
                 </div>
 
-                <!-- SERVER SEARCH -->
                 <input
                     type="text"
                     id="serverSearch"
@@ -161,7 +160,6 @@
                     aria-label="Search servers by name or region"
                 >
 
-                <!-- SERVER STATUS FILTER -->
                 <select
                     id="statusFilter"
                     aria-label="Filter servers by status"
@@ -175,7 +173,6 @@
 
             </div>
 
-            <!-- SERVER TABLE -->
             <div class="table-wrapper">
 
                 <table>
@@ -196,6 +193,51 @@
 
                 <p id="noResults" class="no-results" hidden>
                     No matching servers found.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- ALERT HISTORY -->
+        <section class="panel alert-history-panel" id="alertHistory">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h3>Alert History</h3>
+                    <p>Recent infrastructure events</p>
+                </div>
+
+                <div class="alert-history-actions">
+                    <span class="tag" id="alertCount">0 EVENTS</span>
+
+                    <button type="button" id="clearAlerts">
+                        Clear History
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>EVENT</th>
+                            <th>SERVER</th>
+                            <th>DETAILS</th>
+                            <th>TIME</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alertHistoryTable"></tbody>
+
+                </table>
+
+                <p id="emptyAlertHistory" class="no-results">
+                    No alerts recorded yet. Monitoring is active.
                 </p>
 
             </div>

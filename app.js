@@ -95,11 +95,42 @@ alertStyles.textContent = `
 document.head.appendChild(alertStyles);
 
 // ==========================================
-// ALERT HISTORY
+// ALERT HISTORY - PERSISTENT STORAGE
 // ==========================================
 
+const STORAGE_KEY = "cloudPulseAlertHistory";
+
+// Load previously saved alerts
 let alertHistory = [];
 
+try {
+    const savedHistory = localStorage.getItem(STORAGE_KEY);
+
+    if (savedHistory) {
+        const parsedHistory = JSON.parse(savedHistory);
+
+        if (Array.isArray(parsedHistory)) {
+            alertHistory = parsedHistory.slice(0, 50);
+        }
+    }
+} catch (error) {
+    console.error("Could not load alert history:", error);
+    alertHistory = [];
+}
+
+// Save alerts in browser storage
+function saveAlertHistory() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(alertHistory)
+        );
+    } catch (error) {
+        console.error("Could not save alert history:", error);
+    }
+}
+
+// Record a new event
 function recordAlert(type, serverName, details) {
     const timestamp = new Date();
 
@@ -107,15 +138,18 @@ function recordAlert(type, serverName, details) {
         type,
         serverName,
         details,
-        timestamp: timestamp.toLocaleTimeString()
+        timestamp: timestamp.toLocaleTimeString(),
+        date: timestamp.toLocaleDateString()
     });
 
     // Keep the most recent 50 events
     alertHistory = alertHistory.slice(0, 50);
 
+    saveAlertHistory();
     renderAlertHistory();
 }
 
+// Display alert history
 function renderAlertHistory() {
     alertHistoryTable.innerHTML = "";
 
@@ -158,13 +192,18 @@ function renderAlertHistory() {
     });
 }
 
-// Clear history
+// Clear current and saved history
 clearAlertsButton.addEventListener("click", () => {
     alertHistory = [];
+
+    saveAlertHistory();
     renderAlertHistory();
 });
 
-// Show notification
+// ==========================================
+// SHOW NOTIFICATION
+// ==========================================
+
 function showAlert(title, message, type = "warning") {
     const notification = document.createElement("div");
 

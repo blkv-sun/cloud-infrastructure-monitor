@@ -3,7 +3,7 @@
 // CLOUDPULSE - INFRASTRUCTURE MONITOR
 // ==========================================
 
-// Demo server data
+// Simulated server data
 const servers = [
     { name: "web-server-01", region: "Mumbai", cpu: 32, memory: 58 },
     { name: "web-server-02", region: "Singapore", cpu: 45, memory: 62 },
@@ -18,22 +18,36 @@ const servers = [
 // Get HTML elements
 const cpuValue = document.getElementById("cpuValue");
 const memoryValue = document.getElementById("memoryValue");
+const serverCount = document.getElementById("serverCount");
 const serverTable = document.getElementById("serverTable");
+const serverSearch = document.getElementById("serverSearch");
+const noResults = document.getElementById("noResults");
 
 // Calculate average utilization
 function calculateAverage(key) {
-    const total = servers.reduce((sum, server) => sum + server[key], 0);
+    const total = servers.reduce(
+        (sum, server) => sum + server[key], 0
+    );
+
     return Math.round(total / servers.length);
 }
 
 // Display server information
 function renderServers() {
+    const searchTerm = serverSearch.value.trim().toLowerCase();
+
+    const filteredServers = servers.filter(server =>
+        server.name.toLowerCase().includes(searchTerm) ||
+        server.region.toLowerCase().includes(searchTerm)
+    );
+
     serverTable.innerHTML = "";
 
-    servers.forEach(server => {
-        const status = server.cpu > 80 || server.memory > 85
-            ? "Warning"
-            : "Healthy";
+    filteredServers.forEach(server => {
+        const status =
+            server.cpu > 80 || server.memory > 85
+                ? "Warning"
+                : "Healthy";
 
         const row = document.createElement("tr");
 
@@ -51,16 +65,19 @@ function renderServers() {
 
         serverTable.appendChild(row);
     });
+
+    noResults.hidden = filteredServers.length !== 0;
 }
 
 // Update dashboard statistics
 function updateStatistics() {
     cpuValue.textContent = calculateAverage("cpu") + "%";
     memoryValue.textContent = calculateAverage("memory") + "%";
+    serverCount.textContent = String(servers.length).padStart(2, "0");
 }
 
-// Prepare chart data
-const labels = ["-25s", "-20s", "-15s", "-10s", "-5s", "Now"];
+// Initial chart history
+const labels = ["-15s", "-12s", "-9s", "-6s", "-3s", "Now"];
 
 const cpuHistory = [38, 42, 39, 45, 41, 43];
 const memoryHistory = [59, 61, 60, 63, 62, 64];
@@ -124,31 +141,41 @@ const resourceChart = new Chart(chartContext, {
     }
 });
 
+// Listen for search input
+serverSearch.addEventListener("input", renderServers);
+
 // Generate simulated metric updates
 function updateMetrics() {
-
     servers.forEach(server => {
 
-        // Randomly adjust metrics slightly
+        // Randomly adjust CPU between -5 and +5
         server.cpu = Math.max(
             5,
-            Math.min(95, server.cpu + Math.floor(Math.random() * 11) - 5)
+            Math.min(
+                95,
+                server.cpu + Math.floor(Math.random() * 11) - 5
+            )
         );
 
+        // Randomly adjust memory between -3 and +3
         server.memory = Math.max(
             10,
-            Math.min(95, server.memory + Math.floor(Math.random() * 7) - 3)
+            Math.min(
+                95,
+                server.memory + Math.floor(Math.random() * 7) - 3
+            )
         );
     });
 
-    // Refresh dashboard
+    // Refresh statistics and server table
     updateStatistics();
     renderServers();
 
-    // Update chart
+    // Calculate average metrics
     const averageCPU = calculateAverage("cpu");
     const averageMemory = calculateAverage("memory");
 
+    // Keep a rolling six-point chart history
     resourceChart.data.labels.push("Now");
     resourceChart.data.labels.shift();
 
@@ -158,6 +185,7 @@ function updateMetrics() {
     resourceChart.data.datasets[1].data.push(averageMemory);
     resourceChart.data.datasets[1].data.shift();
 
+    // Redraw chart
     resourceChart.update();
 }
 
@@ -165,7 +193,7 @@ function updateMetrics() {
 updateStatistics();
 renderServers();
 
-// Refresh every 3 seconds
+// Update every 3 seconds
 setInterval(updateMetrics, 3000);
 
 console.log("CloudPulse monitoring dashboard initialized.");

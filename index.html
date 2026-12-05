@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Cloud infrastructure monitoring dashboard">
+    <meta name="description" content="CloudPulse infrastructure monitoring dashboard">
     <title>CloudPulse | Infrastructure Monitor</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -43,7 +43,7 @@
             <div>
                 <p class="eyebrow">INFRASTRUCTURE / MONITORING</p>
                 <h1>Cloud Overview</h1>
-                <p class="subtitle">Monitor your infrastructure in real time.</p>
+                <p class="subtitle">Monitor your infrastructure performance.</p>
             </div>
 
             <div class="header-status">
@@ -104,7 +104,7 @@
 
                 <div class="health-score">
                     <span>99.9%</span>
-                    <small>Overall health score</small>
+                    <small>Overall health score (demo)</small>
                 </div>
 
                 <div class="health-item">
@@ -127,11 +127,19 @@
 
         <section class="panel server-panel" id="servers">
 
-            <div class="panel-heading">
+            <div class="panel-heading server-heading">
                 <div>
                     <h3>Server Instances</h3>
                     <p>Infrastructure inventory</p>
                 </div>
+
+                <input
+                    type="text"
+                    id="serverSearch"
+                    placeholder="Search servers..."
+                    aria-label="Search servers by name or region"
+                >
+
                 <span class="tag">8 INSTANCES</span>
             </div>
 
@@ -147,9 +155,11 @@
                         </tr>
                     </thead>
 
-                    <tbody id="serverTable">
-                    </tbody>
+                    <tbody id="serverTable"></tbody>
                 </table>
+                <p id="noResults" class="no-results" hidden>
+                    No matching servers found.
+                </p>
             </div>
 
         </section>

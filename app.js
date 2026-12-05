@@ -15,10 +15,15 @@ const servers = [
     { name: "backup-server-01", region: "Singapore", cpu: 74, memory: 83 }
 ];
 
-// Get HTML elements
+// ==========================================
+// HTML ELEMENTS
+// ==========================================
+
 const cpuValue = document.getElementById("cpuValue");
 const memoryValue = document.getElementById("memoryValue");
 const serverCount = document.getElementById("serverCount");
+const systemUptime = document.getElementById("systemUptime");
+
 const serverTable = document.getElementById("serverTable");
 const serverSearch = document.getElementById("serverSearch");
 const statusFilter = document.getElementById("statusFilter");
@@ -85,6 +90,7 @@ alertStyles.textContent = `
             opacity: 0;
             transform: translateX(20px);
         }
+
         to {
             opacity: 1;
             transform: translateX(0);
@@ -100,7 +106,6 @@ document.head.appendChild(alertStyles);
 
 const STORAGE_KEY = "cloudPulseAlertHistory";
 
-// Load previously saved alerts
 let alertHistory = [];
 
 try {
@@ -142,7 +147,6 @@ function recordAlert(type, serverName, details) {
         date: timestamp.toLocaleDateString()
     });
 
-    // Keep the most recent 50 events
     alertHistory = alertHistory.slice(0, 50);
 
     saveAlertHistory();
@@ -169,7 +173,6 @@ function renderAlertHistory() {
                 : "status healthy";
 
         eventLabel.textContent = alert.type;
-
         eventCell.appendChild(eventLabel);
 
         const serverCell = document.createElement("td");
@@ -251,7 +254,10 @@ function checkServerAlerts() {
         const currentStatus = getServerStatus(server);
         const previousStatus = previousStatuses[server.name];
 
-        if (currentStatus === "Warning" && previousStatus === "Healthy") {
+        if (
+            currentStatus === "Warning" &&
+            previousStatus === "Healthy"
+        ) {
             const problems = [];
 
             if (server.cpu > 80) {
@@ -273,7 +279,10 @@ function checkServerAlerts() {
             recordAlert("Warning", server.name, details);
         }
 
-        if (currentStatus === "Healthy" && previousStatus === "Warning") {
+        if (
+            currentStatus === "Healthy" &&
+            previousStatus === "Warning"
+        ) {
             const details = "Server returned to Healthy status";
 
             showAlert(
@@ -290,12 +299,28 @@ function checkServerAlerts() {
 }
 
 // ==========================================
+// SYSTEM AVAILABILITY
+// ==========================================
+
+function updateSystemUptime() {
+    const healthyServers = servers.filter(
+        server => getServerStatus(server) === "Healthy"
+    ).length;
+
+    const availability =
+        (healthyServers / servers.length) * 100;
+
+    systemUptime.textContent = availability.toFixed(1) + "%";
+}
+
+// ==========================================
 // SERVER TABLE
 // ==========================================
 
 function calculateAverage(key) {
     const total = servers.reduce(
-        (sum, server) => sum + server[key], 0
+        (sum, server) => sum + server[key],
+        0
     );
 
     return Math.round(total / servers.length);
@@ -324,17 +349,37 @@ function renderServers() {
 
         const row = document.createElement("tr");
 
-        row.innerHTML = `
-            <td>${server.name}</td>
-            <td>${server.region}</td>
-            <td>${server.cpu}%</td>
-            <td>${server.memory}%</td>
-            <td>
-                <span class="status ${status === "Warning" ? "warning" : ""}">
-                    ${status}
-                </span>
-            </td>
-        `;
+        const nameCell = document.createElement("td");
+        nameCell.textContent = server.name;
+
+        const regionCell = document.createElement("td");
+        regionCell.textContent = server.region;
+
+        const cpuCell = document.createElement("td");
+        cpuCell.textContent = server.cpu + "%";
+
+        const memoryCell = document.createElement("td");
+        memoryCell.textContent = server.memory + "%";
+
+        const statusCell = document.createElement("td");
+        const statusLabel = document.createElement("span");
+
+        statusLabel.className =
+            status === "Warning"
+                ? "status warning"
+                : "status healthy";
+
+        statusLabel.textContent = status;
+
+        statusCell.appendChild(statusLabel);
+
+        row.append(
+            nameCell,
+            regionCell,
+            cpuCell,
+            memoryCell,
+            statusCell
+        );
 
         serverTable.appendChild(row);
     });
@@ -348,8 +393,12 @@ function renderServers() {
 
 function updateStatistics() {
     cpuValue.textContent = calculateAverage("cpu") + "%";
+
     memoryValue.textContent = calculateAverage("memory") + "%";
+
     serverCount.textContent = String(servers.length).padStart(2, "0");
+
+    updateSystemUptime();
 }
 
 // ==========================================
@@ -380,6 +429,7 @@ const resourceChart = new Chart(chartContext, {
                 fill: true,
                 tension: 0.4
             },
+
             {
                 label: "Memory Usage",
                 data: memoryHistory,
@@ -405,22 +455,37 @@ const resourceChart = new Chart(chartContext, {
 
         scales: {
             x: {
-                ticks: { color: "#8998ad" },
-                grid: { color: "#263449" }
+                ticks: {
+                    color: "#8998ad"
+                },
+
+                grid: {
+                    color: "#263449"
+                }
             },
 
             y: {
                 min: 0,
                 max: 100,
-                ticks: { color: "#8998ad" },
-                grid: { color: "#263449" }
+
+                ticks: {
+                    color: "#8998ad"
+                },
+
+                grid: {
+                    color: "#263449"
+                }
             }
         }
     }
 });
 
-// Search and filter listeners
+// ==========================================
+// SEARCH AND FILTER
+// ==========================================
+
 serverSearch.addEventListener("input", renderServers);
+
 statusFilter.addEventListener("change", renderServers);
 
 // ==========================================

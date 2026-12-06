@@ -200,6 +200,62 @@
 
         </section>
 
+        <!-- SERVER DETAILS -->
+        <section
+            class="panel server-details-panel"
+            id="serverDetails"
+            hidden
+        >
+
+            <div class="panel-heading">
+
+                <div>
+                    <h3>Server Details</h3>
+                    <p>Selected server information</p>
+                </div>
+
+                <button type="button" id="closeServerDetails">
+                    Close
+                </button>
+
+            </div>
+
+            <div class="server-details-grid">
+
+                <div class="detail-item">
+                    <span>Server Name</span>
+                    <strong id="detailName">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Region</span>
+                    <strong id="detailRegion">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>CPU Usage</span>
+                    <strong id="detailCpu">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Memory Usage</span>
+                    <strong id="detailMemory">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Uptime</span>
+                    <strong id="detailUptime">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Health Status</span>
+                    <strong id="detailStatus">-</strong>
+                </div>
+
+            </div>
+
+        </section>
+
         <!-- ALERT HISTORY -->
         <section class="panel alert-history-panel" id="alertHistory">
 

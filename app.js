@@ -34,6 +34,19 @@ const alertCount = document.getElementById("alertCount");
 const emptyAlertHistory = document.getElementById("emptyAlertHistory");
 const clearAlertsButton = document.getElementById("clearAlerts");
 
+// Server Details elements
+const serverDetails = document.getElementById("serverDetails");
+const closeServerDetails = document.getElementById("closeServerDetails");
+
+const detailName = document.getElementById("detailName");
+const detailRegion = document.getElementById("detailRegion");
+const detailCpu = document.getElementById("detailCpu");
+const detailMemory = document.getElementById("detailMemory");
+const detailUptime = document.getElementById("detailUptime");
+const detailStatus = document.getElementById("detailStatus");
+
+let selectedServer = null;
+
 // ==========================================
 // ALERT NOTIFICATION SYSTEM
 // ==========================================
@@ -95,6 +108,53 @@ alertStyles.textContent = `
             opacity: 1;
             transform: translateX(0);
         }
+    }
+
+    .server-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    .detail-item {
+        background: #172438;
+        border: 1px solid #263449;
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .detail-item span {
+        color: #8998ad;
+        font-size: 12px;
+    }
+
+    .detail-item strong {
+        color: #ffffff;
+        font-size: 16px;
+    }
+
+    #serverDetails {
+        margin-top: 24px;
+    }
+
+    #serverDetails[hidden] {
+        display: none;
+    }
+
+    #closeServerDetails {
+        cursor: pointer;
+    }
+
+    #serverTable tr {
+        cursor: pointer;
+    }
+
+    #serverTable tr:hover {
+        background: rgba(87, 152, 245, 0.08);
     }
 `;
 
@@ -241,6 +301,47 @@ function getServerStatus(server) {
         : "Healthy";
 }
 
+// ==========================================
+// SERVER DETAILS PANEL
+// ==========================================
+
+// Update the information inside the details panel
+function updateServerDetails(server) {
+    detailName.textContent = server.name;
+    detailRegion.textContent = server.region;
+    detailCpu.textContent = server.cpu + "%";
+    detailMemory.textContent = server.memory + "%";
+    detailUptime.textContent = server.uptime.toFixed(2) + "%";
+
+    const status = getServerStatus(server);
+
+    detailStatus.textContent = status;
+    detailStatus.className =
+        status === "Warning"
+            ? "status warning"
+            : "status healthy";
+}
+
+// Display details when a server is selected
+function displayServerDetails(server) {
+    selectedServer = server;
+
+    updateServerDetails(server);
+
+    serverDetails.hidden = false;
+
+    serverDetails.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+}
+
+// Close the details panel
+closeServerDetails.addEventListener("click", () => {
+    serverDetails.hidden = true;
+    selectedServer = null;
+});
+
 // Remember previous server statuses
 const previousStatuses = {};
 
@@ -348,6 +449,22 @@ function renderServers() {
         const status = getServerStatus(server);
 
         const row = document.createElement("tr");
+
+        // Make the row accessible and clickable
+        row.style.cursor = "pointer";
+        row.title = "Click to view server details";
+        row.tabIndex = 0;
+
+        row.addEventListener("click", () => {
+            displayServerDetails(server);
+        });
+
+        row.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                displayServerDetails(server);
+            }
+        });
 
         const nameCell = document.createElement("td");
         nameCell.textContent = server.name;
@@ -520,6 +637,11 @@ function updateMetrics() {
 
     updateStatistics();
     renderServers();
+
+    // Keep the selected server details updated
+    if (selectedServer) {
+        updateServerDetails(selectedServer);
+    }
 
     const averageCPU = calculateAverage("cpu");
     const averageMemory = calculateAverage("memory");
